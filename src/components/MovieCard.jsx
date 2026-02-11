@@ -1,12 +1,16 @@
 import { useState, useEffect } from 'react';
+// 1. Import the custom hook to use the Watchlist context 
+import { useWatchlist } from '../contexts/MovieContext';
 
 function MovieCard({ movie }) {
   const [isFavorite, setIsFavorite] = useState(false);
+  
+  // 2. Use context to manage "Want to Watch" list
+  const { addToWatchlist, removeFromWatchlist, isInWatchlist } = useWatchlist();
 
   useEffect(() => {
     const favorites = JSON.parse(localStorage.getItem('favoriteMovie')) || [];
     const isMovieFavorite = favorites.some(fav => fav.id === movie.id);
-    
     setIsFavorite(isMovieFavorite);
   }, [movie.id]);
 
@@ -21,6 +25,14 @@ function MovieCard({ movie }) {
       favorites.push(movie);
       localStorage.setItem('favoriteMovie', JSON.stringify(favorites));
       setIsFavorite(true);
+    }
+  };
+
+  const toggleWatchlist = () => {
+    if (isInWatchlist(movie.id)) {
+      removeFromWatchlist(movie.id);
+    } else {
+      addToWatchlist(movie);
     }
   };
   
@@ -38,12 +50,22 @@ function MovieCard({ movie }) {
           <span className="movie-rating">⭐ {movie.vote_average}</span>
           <span className="movie-year">{movie.release_date.substring(0, 4)}</span>
         </div>
-        <button 
-          className={`favorite-button ${isFavorite ? 'favorited' : ''}`}
-          onClick={toggleFavorite}
+        <div className="button-container">
+
+          <button 
+            className={`favorite-button ${isFavorite ? 'favorited' : ''}`}
+            onClick={toggleFavorite}
+            >
+            {isFavorite ? '♥ Remove from Favorites' : '♡ Add to Favorites'}
+          </button>
+          <button 
+            className={`watchlist-button ${isInWatchlist(movie.id) ? 'watchlisted' : ''}`}
+            onClick={toggleWatchlist}
           >
-          {isFavorite ? '♥ Remove from Favorites' : '♡ Add to Favorites'}
-        </button>
+            {isInWatchlist(movie.id) ? 'Remove from Watchlist' : 'Add to Watchlist'}
+          </button>
+        </div>
+
       </div>
     </div>
 
